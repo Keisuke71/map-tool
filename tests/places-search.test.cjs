@@ -134,6 +134,21 @@ function fixture({ mode = 'text', places = true, ready = true } = {}) {
     };
 }
 
+test('Google マップ側で検索住所の「字」だけが省略された場合は一致する', () => {
+    const f = fixture({ places: false });
+    const search = '愛知県豊橋市佐藤町字才ノ神';
+    const result = '愛知県豊橋市佐藤町才ノ神';
+    const status = f.get('address-match-status-display');
+    const check = (query, formatted_address) =>
+        f.context.updateAddressMatchStatus(query, { formatted_address });
+    assert.equal(check(search, result), true);
+    assert.match(status.textContent, /住所一致: Google マップ/);
+    assert.ok(status.title.includes(search));
+    assert.equal(check(search, result + '1'), false);
+    assert.match(status.textContent, /住所不一致/);
+    assert.equal(check(result, search), false);
+});
+
 test('text search ranks the exact address, converts components and reuses radius/map processing', async () => {
     const f = fixture();
     f.library.Place.searchByText = async request => {

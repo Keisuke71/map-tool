@@ -1037,6 +1037,14 @@ function addressesMatchWithOptionalCounty(normalizedAddressA, normalizedAddressB
         || hasSupplementedCounty(addressB[2], addressA[2]);
 }
 
+function matchesSearchAddress(normalizedSearch, normalizedResult) {
+    // 検索住所にだけ「字」がある場合は、照合時に限って省略する。
+    if (!normalizedResult.includes("字")) {
+        normalizedSearch = normalizedSearch.replace(/字/g, "");
+    }
+    return addressesMatchWithOptionalCounty(normalizedSearch, normalizedResult);
+}
+
 function setAddressMatchStatus(state, message, details = "") {
     const status = document.getElementById("address-match-status-display");
     if (!status) return;
@@ -1064,7 +1072,7 @@ function updateAddressMatchStatus(searchedAddress, result) {
         return false;
     }
 
-    const isMatch = addressesMatchWithOptionalCounty(normalizedSearchedAddress, normalizedGoogleAddress);
+    const isMatch = matchesSearchAddress(normalizedSearchedAddress, normalizedGoogleAddress);
     const details = `検索住所: ${searchedAddress}\nGoogle住所: ${googleAddress}`;
 
     if (isMatch) {
@@ -1163,7 +1171,7 @@ function scoreGeocodeCandidate(searchedAddress, result) {
     const candidateLocalAddress = stripAdministrativeAddressPrefix(result && result.formatted_address);
     let score = 0;
 
-    if (normalizedSearchedAddress && addressesMatchWithOptionalCounty(normalizedSearchedAddress, normalizedGoogleAddress)) {
+    if (normalizedSearchedAddress && matchesSearchAddress(normalizedSearchedAddress, normalizedGoogleAddress)) {
         score += 100000;
     } else if (normalizedSearchedAddress && normalizedGoogleAddress.includes(normalizedSearchedAddress)) {
         score += 80000;
